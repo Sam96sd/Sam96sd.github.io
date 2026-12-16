@@ -57,7 +57,7 @@ html.tabs .pager{display:flex;gap:10px;margin-top:14px}
   html.tabs .nav.open .pick i{transform:rotate(180deg)}
   html.tabs .links{display:none}
   html.tabs .nav.open .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;max-height:70vh;overflow:auto}
-  html.tabs .nav.open .links a{text-align:center;padding:8px 6px;border-radius:12px;white-space:normal;line-height:1.35}
+  html.tabs .nav.open .links a{text-align:center;padding:8px 6px;border-radius:12px;white-space:nowrap;overflow:hidden;line-height:1.35}
 }
 /* Laptop: names wrap on two lines; items in two columns */
 @media (min-width:760px){
@@ -207,7 +207,10 @@ li em{font-style:normal;display:inline-grid;place-items:center;width:18px;height
   function close(){nav.classList.remove("open");pick.setAttribute("aria-expanded","false");}
   grab();
   root.classList.add("tabs");
-  pick.addEventListener("click",function(){var o=nav.classList.toggle("open");pick.setAttribute("aria-expanded",String(o));});
+  // long names stay on one line: shrink the text of a name only as much as it needs (Samer, 2026-12-17)
+  function fit(){links.forEach(function(a){a.style.fontSize="";var f=parseFloat(getComputedStyle(a).fontSize);
+    while(a.scrollWidth>a.clientWidth&&f>10){f-=.5;a.style.fontSize=f+"px";}});}
+  pick.addEventListener("click",function(){var o=nav.classList.toggle("open");pick.setAttribute("aria-expanded",String(o));if(o)fit();});
   box.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();close();show(links.indexOf(a),true);});
   pager.forEach(function(btn){btn.addEventListener("click",function(){show(cur+Number(btn.dataset.d),true);});});
   document.addEventListener("click",function(e){if(!nav.contains(e.target)) close();});
