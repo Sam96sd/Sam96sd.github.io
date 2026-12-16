@@ -56,7 +56,7 @@ html.tabs .pager{display:flex;gap:10px;margin-top:14px}
   html.tabs .pick i{font-style:normal;transition:transform .2s}
   html.tabs .nav.open .pick i{transform:rotate(180deg)}
   html.tabs .links{display:none}
-  html.tabs .nav.open .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;max-height:70vh;overflow:auto}
+  html.tabs .nav.open .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:absolute;left:0;right:0;top:100%;padding:10px 16px 14px;background:rgba(243,231,208,.98);border-bottom:1px solid var(--line);box-shadow:0 14px 24px rgba(90,70,30,.18);max-height:70vh;overflow:auto}
   html.tabs .nav.open .links a{text-align:center;padding:8px 6px;border-radius:12px;white-space:nowrap;overflow:hidden;line-height:1.35}
 }
 /* Laptop: names wrap on two lines; items in two columns */
@@ -210,7 +210,10 @@ li em{font-style:normal;display:inline-grid;place-items:center;width:18px;height
   // long names stay on one line: shrink the text of a name only as much as it needs (Samer, 2026-12-17)
   function fit(){links.forEach(function(a){a.style.fontSize="";var f=parseFloat(getComputedStyle(a).fontSize);
     while(a.scrollWidth>a.clientWidth&&f>10){f-=.5;a.style.fontSize=f+"px";}});}
-  pick.addEventListener("click",function(){var o=nav.classList.toggle("open");pick.setAttribute("aria-expanded",String(o));if(o)fit();});
+  var openY=0;
+  pick.addEventListener("click",function(){var o=nav.classList.toggle("open");pick.setAttribute("aria-expanded",String(o));if(o){fit();openY=scrollY;}});
+  // scrolling the page closes the list, so only the green «الأقسام» bar stays on top (Samer, 2026-12-17)
+  addEventListener("scroll",function(){if(nav.classList.contains("open")&&Math.abs(scrollY-openY)>24) close();},{passive:true});
   box.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();close();show(links.indexOf(a),true);});
   pager.forEach(function(btn){btn.addEventListener("click",function(){show(cur+Number(btn.dataset.d),true);});});
   document.addEventListener("click",function(e){if(!nav.contains(e.target)) close();});
