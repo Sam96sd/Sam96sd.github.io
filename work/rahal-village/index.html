@@ -29,29 +29,47 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo",Tahom
 .badge p{margin:0;font-weight:700;font-size:15px;color:#DCCFB2;letter-spacing:.5px}
 .tag{margin:22px 0 0;font-family:"Amiri",serif;font-style:italic;font-weight:700;font-size:21px;color:var(--green2)}
 .tag span{display:inline-block;margin:0 10px}
-/* Category bar */
-.nav{position:sticky;top:0;z-index:5;background:rgba(243,231,208,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
-.nav .wrap::-webkit-scrollbar{display:none}
+/* Category bar. With JS (html.tabs) one section shows at a time on every screen (Samer, 2026-12-17).
+   Phone: a «☰ الأقسام» button opens all section names in 2 columns. Laptop: names wrap on 2 lines. */
+.nav{position:sticky;top:0;z-index:5;background:rgba(243,231,208,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{padding:10px 16px}
+.links{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
 .nav a{flex:none;text-decoration:none;color:var(--green);font-weight:700;font-size:14px;border:1.5px solid var(--green);border-radius:999px;padding:4px 14px;background:var(--card)}
-.nav a:hover,.nav a:focus-visible{background:var(--green);color:var(--paper)}
+.nav a:hover,.nav a:focus-visible,.nav a.on{background:var(--green);color:var(--paper)}
+.pick{display:none}
 /* Sections */
 .cur{margin:16px 0 0;text-align:center;font-weight:700;font-size:14.5px;color:var(--green2)}
 main{display:grid;gap:18px;padding:14px 0 10px}
-/* Laptop (2026-12-17, Samer): section names wrap (nothing cut off); one section shows at a time (tabs), its items in two columns */
+html.tabs main{align-content:start}
+html.tabs .cat{display:none}
+html.tabs .cat.on{display:block}
+.pager{display:none}
+html.tabs .pager{display:flex;gap:10px;margin-top:14px}
+.pager button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;font-family:inherit;cursor:pointer;background:var(--card);color:var(--green);border:1.5px solid var(--green);border-radius:16px;padding:8px 10px}
+.pager button small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pager button b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pager button[hidden]{visibility:hidden;display:flex}
+@media (max-width:759px){
+  html.tabs .pick{display:flex;width:100%;align-items:center;gap:10px;font-family:inherit;font-size:16px;font-weight:800;background:var(--green);color:var(--paper);border:0;border-radius:14px;padding:10px 16px;cursor:pointer}
+  html.tabs .pick b{font-weight:700;color:#DCCFB2;flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.tabs .pick i{font-style:normal;transition:transform .2s}
+  html.tabs .nav.open .pick i{transform:rotate(180deg)}
+  html.tabs .links{display:none}
+  html.tabs .nav.open .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;max-height:70vh;overflow:auto}
+  html.tabs .nav.open .links a{text-align:center;padding:8px 6px;border-radius:12px;white-space:normal;line-height:1.35}
+}
+/* Laptop: names wrap on two lines; items in two columns */
 @media (min-width:760px){
-  .nav .wrap{flex-wrap:wrap;justify-content:center;overflow:visible;gap:7px 5px;max-width:1200px;padding-inline:10px}
+  .links{flex-wrap:wrap;justify-content:center;overflow:visible;gap:7px 5px;max-width:1200px;margin:0 auto}
+  .nav .wrap{max-width:1200px;padding-inline:10px}
   .nav a{cursor:pointer;font-size:13px;padding:3px 10px;border-width:1.3px}
-  .nav a.on{background:var(--green);color:var(--paper)}
   .cat ul{columns:2;column-gap:44px}
   .cat li{break-inside:avoid}
   .cat.multi{display:grid;grid-template-columns:repeat(3,1fr);column-gap:8px;align-items:start}
   .cat.multi h2{grid-column:1/-1}
   .cat.multi ul{columns:1}
-  html.tabs .cat{display:none}
-  html.tabs .cat.on{display:block}
   html.tabs .cat.multi.on{display:grid}
-  html.tabs main{align-content:start}
 }
 .cat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0 0 10px;box-shadow:0 6px 18px rgba(90,70,30,.08);scroll-margin-top:64px;overflow:hidden}
 .cat h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;background:var(--green);color:var(--paper);font-family:"Lalezar",sans-serif;font-weight:400;font-size:25px;padding:10px 18px;border-radius:0 0 22px 0;width:fit-content;max-width:100%}
@@ -106,12 +124,13 @@ li em{font-style:normal;display:inline-grid;place-items:center;width:18px;height
   <p class="tag"><span>«عيش كل لحظة حكاية»</span><span>«وكل لقمة ذكرى»</span></p>
 </header>
 
-<nav class="nav" aria-label="أقسام القائمة"><div class="wrap"><a href="#hot">المشاريب الساخنة</a><a href="#iced">القهوة الباردة</a><a href="#hotchoc">الشوكولا الساخنة</a><a href="#coldchoc">الشوكولا الباردة</a><a href="#shake">ميلك شيك</a><a href="#frap">فرابتشينو</a><a href="#juice">عصائر طبيعية</a><a href="#mojito">موهيتو وباور وسموذي</a><a href="#cocktail">كوكتيل وقشاطي</a><a href="#cans">مشروبات غازية وطاقة ومياه</a><a href="#salad">سلطات فواكه</a><a href="#sweets">الحلويات</a><a href="#sandwich">السندويشات</a><a href="#soup">شوربات وسناكات</a><a href="#hookah">أراكيل</a></div></nav>
+<nav class="nav" aria-label="أقسام القائمة"><div class="wrap"><button class="pick" type="button" aria-expanded="false"><span>☰ الأقسام</span><b></b><i>▾</i></button><div class="links"><a href="#hot">المشاريب الساخنة</a><a href="#iced">القهوة الباردة</a><a href="#hotchoc">الشوكولا الساخنة</a><a href="#coldchoc">الشوكولا الباردة</a><a href="#shake">ميلك شيك</a><a href="#frap">فرابتشينو</a><a href="#juice">عصائر طبيعية</a><a href="#mojito">موهيتو وباور وسموذي</a><a href="#cocktail">كوكتيل وقشاطي</a><a href="#cans">مشروبات غازية وطاقة ومياه</a><a href="#salad">سلطات فواكه</a><a href="#sweets">الحلويات</a><a href="#sandwich">السندويشات</a><a href="#soup">شوربات وسناكات</a><a href="#hookah">أراكيل</a></div></div></nav>
 
 <div class="wrap">
   
   <p class="cur">جميع الأسعار بالليرة السورية الجديدة</p>
   <main><section class="cat" id="hot"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/></svg></span>المشاريب الساخنة</h2><div class="grp"><ul><li><span>اسبريسو</span><i></i><b>200</b></li><li><span>اسبريسو دبل</span><i></i><b>250</b></li><li><span>اسبريسو نستله</span><i></i><b>230</b></li><li><span>قهوة تركية</span><i></i><b>200</b></li><li><span>امريكانو</span><i></i><b>230</b></li><li><span>V60</span><i></i><b>400</b></li><li><span>نسكافيه بلاك</span><i></i><b>230</b></li><li><span>نسكافيه gold</span><i></i><b>250</b></li><li><span>3in1</span><i></i><b>200</b></li><li><span>2in1</span><i></i><b>200</b></li><li><span>كابتشينو</span><i></i><b>200</b></li><li><span>كابتشينو كراميل</span><i></i><b>230</b></li><li><span>كابتشينو فانيل</span><i></i><b>230</b></li><li><span>كابتشينو شوكليت</span><i></i><b>250</b></li><li><span>كافيه لاتيه</span><i></i><b>250</b></li><li><span>سبانش لاتيه</span><i></i><b>300</b></li><li><span>موكا لاتيه</span><i></i><b>300</b></li><li><span>كراميل لاتيه</span><i></i><b>300</b></li><li><span>فانيل لاتيه</span><i></i><b>300</b></li><li><span>وايت موكا لاتيه</span><i></i><b>300</b></li><li><span>كوكونات لاتيه</span><i></i><b>300</b></li><li><span>متة</span><i></i><b>450</b></li><li><span>متة + موالح</span><i></i><b>650</b></li><li><span>زهورات</span><i></i><b>100</b></li><li><span>شاي</span><i></i><b>120</b></li><li><span>شاي كرك</span><i></i><b>150</b></li><li><span>سحلب</span><i></i><b>120</b></li><li><span>كمون وليمون</span><i></i><b>120</b></li></ul></div></section><section class="cat" id="iced"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14"/><path d="M13 7l2-5"/><path d="M9 11h2v2H9zM12 14h2v2h-2z"/></svg></span>القهوة الباردة</h2><div class="grp"><ul><li><span>V60</span><i></i><b>450</b></li><li><span>ايس امريكانو</span><i></i><b>250</b></li><li><span>ايس لاتيه</span><i></i><b>300</b></li><li><span>ايس سبانيش لاتيه</span><i></i><b>350</b></li><li><span>ايس موكا لاتيه</span><i></i><b>350</b></li><li><span>ايس كراميل لاتيه</span><i></i><b>350</b></li><li><span>ايس فانيل لاتيه</span><i></i><b>350</b></li><li><span>ايس وايت موكا لاتيه</span><i></i><b>350</b></li><li><span>ايس كوكونات لاتيه</span><i></i><b>350</b></li></ul></div></section><section class="cat" id="hotchoc"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/></svg></span>الشوكولا الساخنة</h2><div class="grp"><ul><li><span>هوت شوكليت</span><i></i><b>300</b></li><li><span>هوت شوكليت كيندر</span><i></i><b>350</b></li><li><span>هوت شوكليت سنيكرز</span><i></i><b>350</b></li><li><span>هوت شوكليت بندق</span><i></i><b>350</b></li><li><span>هوت شوكليت كوكونات</span><i></i><b>350</b></li><li><span>لاتيه شوكولا</span><i></i><b>360</b></li><li><span>لاتيه شوكولا بندق</span><i></i><b>370</b></li><li><span>لاتيه شوكليت كيندر</span><i></i><b>370</b></li></ul></div></section><section class="cat" id="coldchoc"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14"/><path d="M13 7l2-5"/><path d="M9 11h2v2H9zM12 14h2v2h-2z"/></svg></span>الشوكولا الباردة</h2><div class="grp"><ul><li><span>ايس شوكليت</span><i></i><b>350</b></li><li><span>ايس شوكليت بندق</span><i></i><b>400</b></li><li><span>ايس شوكليت كيندر</span><i></i><b>400</b></li><li><span>ايس شوكليت سنيكرز</span><i></i><b>400</b></li><li><span>ايس شوكليت كوكونات</span><i></i><b>400</b></li><li><span>ايس لاتيه شوكليت</span><i></i><b>400</b></li><li><span>ايس لاتيه شوكليت بندق</span><i></i><b>450</b></li><li><span>ايس لاتيه شوكليت كيندر</span><i></i><b>450</b></li></ul></div></section><section class="cat" id="shake"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14"/><path d="M13 7l2-5"/><path d="M9 11h2v2H9zM12 14h2v2h-2z"/></svg></span>ميلك شيك</h2><div class="grp"><ul><li><span>شوكولا</span><i></i><b>450</b></li><li><span>فانيل</span><i></i><b>450</b></li><li><span>فريز</span><i></i><b>450</b></li><li><span>لوتس</span><i></i><b>450</b></li><li><span>كراميل</span><i></i><b>450</b></li><li><span>اوريو</span><i></i><b>500</b></li><li><span>كيندر</span><i></i><b>500</b></li><li><span>سنيكرز</span><i></i><b>500</b></li><li><span>تويكس</span><i></i><b>500</b></li><li><span>نوتيلا</span><i></i><b>550</b></li><li><span>بستاشيو</span><i></i><b>500</b></li><li><span>كوكونات</span><i></i><b>500</b></li><li><span>افوكادو</span><i></i><b>550</b></li><li><span>لاتيه</span><i></i><b>450</b></li></ul></div></section><section class="cat" id="frap"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14"/><path d="M13 7l2-5"/><path d="M9 11h2v2H9zM12 14h2v2h-2z"/></svg></span>فرابتشينو</h2><div class="grp"><ul><li><span>شوكولا</span><i></i><b>400</b></li><li><span>نوتيلا</span><i></i><b>450</b></li><li><span>كيندر</span><i></i><b>450</b></li><li><span>كراميل</span><i></i><b>450</b></li><li><span>وايت موكا</span><i></i><b>450</b></li><li><span>لاتيه</span><i></i><b>400</b></li></ul></div></section><section class="cat" id="juice"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 8h10l-1 12H8z"/><path d="M12 8l3-6"/><circle cx="17.5" cy="6.5" r="2.5"/></svg></span>عصائر طبيعية</h2><div class="grp"><ul><li><span>ايس تي نكهات</span><i></i><b>250</b></li><li><span>ايس كركديه</span><i></i><b>250</b></li><li><span>برتقال</span><i></i><b>300</b></li><li><span>ليمون</span><i></i><b>300</b></li><li><span>فريز</span><i></i><b>350</b></li><li><span>توت</span><i></i><b>300</b></li><li><span>منجا</span><i></i><b>350</b></li><li><span>اناناس</span><i></i><b>350</b></li><li><span>بولو</span><i></i><b>300</b></li><li><span>ليموناضه</span><i></i><b>300</b></li><li><span>كيوي وليمون</span><i></i><b>350</b></li><li><span>فواكه</span><i></i><b>400</b></li><li><span>عوار القلب</span><i></i><b>500</b></li></ul></div></section><section class="cat" id="mojito"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 8h10l-1 12H8z"/><path d="M12 8l3-6"/><circle cx="17.5" cy="6.5" r="2.5"/></svg></span>موهيتو وباور وسموذي</h2><div class="grp"><ul><li><span>جميع النكهات</span><i></i><b>350</b></li><li><span>مع سفن أب</span><i></i><b>300</b></li><li><span>مع مشروب طاقة</span><i></i><b>350</b></li></ul></div></section><section class="cat" id="cocktail"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 8h10l-1 12H8z"/><path d="M12 8l3-6"/><circle cx="17.5" cy="6.5" r="2.5"/></svg></span>كوكتيل وقشاطي</h2><div class="grp"><ul><li><span>موز وحليب</span><i></i><b>450</b></li><li><span>موز وحليب وفريز</span><i></i><b>500</b></li><li><span>موز وحليب وشوكولا</span><i></i><b>500</b></li><li><span>موز وحليب وأفوكادو</span><i></i><b>650</b></li><li><span>كوكتيل فواكه</span><i></i><b>450</b></li><li><span>امبراطور قشاطي</span><i></i><b>850</b></li><li><span>امبراطور نوتيلا</span><i></i><b>800</b></li><li><span>امبراطور كيندر</span><i></i><b>800</b></li></ul></div></section><section class="cat" id="cans"><h2><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M7 7h10M7 17h10"/></svg></span>مشروبات غازية وطاقة ومياه</h2><div class="grp"><ul><li><span>بيبسي / سفن</span><i></i><b>100</b></li><li><span>باسيون</span><i></i><b>150</b></li><li><span>ريد بول</span><i></i><b>200</b></li><li><span>كودرد</span><i></i><b>200</b></li><li><span>جاك</span><i></i><b>100</b></li><li><span>ماء صغير</span><i></i><b>50</b></li><li><span>ماء كبير</span><i></i><b>80</b></li></ul></div></section><section class="cat" id="salad"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><circle cx="8" cy="8" r="2.2"/><circle cx="13" cy="7" r="2.6"/><circle cx="17" cy="9" r="1.8"/></svg></span>سلطات فواكه</h2><div class="grp"><ul><li><span>دايت</span><i></i><b>550</b></li><li><span>كلاسيك</span><i></i><b>700</b></li><li><span>شوكولا</span><i></i><b>700</b></li><li><span>نوتيلا</span><i></i><b>800</b></li><li><span>كيندر</span><i></i><b>800</b></li><li><span>كيت كات</span><i></i><b>750</b></li><li><span>بستاشيو</span><i></i><b>750</b></li><li><span>لوتس</span><i></i><b>750</b></li></ul></div></section><section class="cat multi" id="sweets"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0"/><path d="M12 11V7"/><path d="M12 3.5c1 1 1 2 0 3-1-1-1-2 0-3z"/></svg></span>الحلويات</h2><div class="grp"><h3>كريب</h3><ul><li><span>شوكولا</span><i></i><b>550</b></li><li><span>لوتس</span><i></i><b>600</b></li><li><span>كيندر</span><i></i><b>600</b></li><li><span>نوتيلا</span><i></i><b>650</b></li><li><span>وايت شوكليت</span><i></i><b>550</b></li><li><span>بستاشيو</span><i></i><b>600</b></li><li><span>أوزي كريب</span><i></i><b>850</b></li><li><span>فوتوتشيني كريب</span><i></i><b class="na">—</b></li></ul></div><div class="grp"><h3>بان كيك</h3><ul><li><span>شوكولا</span><i></i><b>550</b></li><li><span>لوتس</span><i></i><b>600</b></li><li><span>كيندر</span><i></i><b>600</b></li><li><span>نوتيلا</span><i></i><b>650</b></li><li><span>وايت شوكليت</span><i></i><b>550</b></li><li><span>بستاشيو</span><i></i><b>600</b></li></ul></div><div class="grp"><h3>وافل</h3><ul><li><span>شوكولا</span><i></i><b>550</b></li><li><span>لوتس</span><i></i><b>600</b></li><li><span>كيندر</span><i></i><b>600</b></li><li><span>نوتيلا</span><i></i><b>650</b></li><li><span>وايت شوكليت</span><i></i><b>550</b></li><li><span>بستاشيو</span><i></i><b>600</b></li></ul></div><div class="grp"><h3>إضافات</h3><ul><li><span>فواكه</span><i></i><b>100</b></li><li><span>فريز</span><i></i><b>50</b></li><li><span>موز</span><i></i><b>50</b></li></ul></div><div class="grp"><h3>بوظة</h3><ul><li><span>الطابة</span><i></i><b>50</b></li></ul></div></section><section class="cat" id="sandwich"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11c0-3 4-5 9-5s9 2 9 5z"/><path d="M3 14h18"/><path d="M4 17h16a1 1 0 0 1-1 2H5a1 1 0 0 1-1-2z"/></svg></span>السندويشات</h2><div class="grp"><ul><li><span>هوت دوق</span><i></i><b>300</b></li><li><span>مرتديلا</span><i></i><b>200</b></li><li><span>مرتديلا قشقوان</span><i></i><b>250</b></li><li><span>صحن بطاطا</span><i></i><b>250</b></li><li><span>بطاطا</span><i></i><b>250</b></li><li><span>بطاطا قشقوان</span><i></i><b>300</b></li><li><span>جبنة قشقوان</span><i></i><b>200</b></li><li><span>جبنة سلايس</span><i></i><b>200</b></li><li><span>جبنة مشللة</span><i></i><b>200</b></li><li><span>سلطة سيزر</span><i></i><b>350</b></li><li><span>سلطة فتوش</span><i></i><b>350</b></li><li><span>صب واي</span><i></i><b>550</b></li><li><span>توشكا</span><i></i><b>450</b></li><li><span>سجق</span><i></i><b>400</b></li><li><span>نقانق</span><i></i><b>350</b></li><li><span>برغر لحم</span><i></i><b>500</b></li><li><span>برغر لحم مع بيض</span><i></i><b>550</b></li><li><span>برغر دجاج</span><i></i><b>400</b></li><li><span>برغر دجاج مع جبنة</span><i></i><b>450</b></li><li><span>حبش</span><i></i><b>350</b></li><li><span>سلامي</span><i></i><b>350</b></li><li><span>سندويشة القرية</span><i></i><b class="na">—</b></li><li><span>سموك هاوس</span><i></i><b>400</b></li></ul></div></section><section class="cat" id="soup"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><circle cx="8" cy="8" r="2.2"/><circle cx="13" cy="7" r="2.6"/><circle cx="17" cy="9" r="1.8"/></svg></span>شوربات وسناكات</h2><div class="grp"><ul><li><span>شوربة خضار</span><i></i><b>100</b></li><li><span>شوربة فطر</span><i></i><b>100</b></li><li><span>شوربة عدس</span><i></i><b>100</b></li><li><span>اندومي</span><i></i><b>100</b></li><li><span>اندومي كاسة</span><i></i><b>120</b></li><li><span>بوشار</span><i></i><b>150</b></li></ul></div></section><section class="cat" id="hookah"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v3"/><path d="M9 5h6l-1 3h-4z"/><path d="M12 8v4"/><path d="M8 12h8l-1 4a3 3 0 0 1-6 0z"/><path d="M8 20h8"/><path d="M16 14c3 0 4 2 5 5"/></svg></span>أراكيل</h2><div class="grp"><ul><li><span>تفاحتين نخلة</span><i></i><b>400</b></li><li><span>تفاحتين فاخر</span><i></i><b>400</b></li><li><span>بولو</span><i></i><b>350</b></li><li><span>لوف</span><i></i><b>350</b></li><li><span>بلوبيري</span><i></i><b>350</b></li><li><span>مسكة</span><i></i><b>350</b></li><li><span>عنب ونعنع</span><i></i><b>350</b></li><li><span>علك ونعنع</span><i></i><b>350</b></li><li><span>نكهة خاصة</span><i></i><b>350</b></li></ul></div></section></main>
+  <div class="pager"><button type="button" data-d="-1"><small>→ القسم السابق</small><b></b></button><button type="button" data-d="1"><small>القسم التالي ←</small><b></b></button></div>
 
   <div class="contact">
     <h2>أهلاً بكم في قرية الرحال</h2>
@@ -126,32 +145,33 @@ li em{font-style:normal;display:inline-grid;place-items:center;width:18px;height
 
 <p class="credit">تصميم: سامر سعد · <a href="https://sam96sd.github.io/#web">اطلب صفحة لعملك أو محلك</a></p>
 <script>
-// Laptop: the category bar works as tabs (one section at a time). Phone: all sections stacked, links just scroll.
+// One section at a time on every screen (tabs). Phone: «☰ الأقسام» opens the section names. Previous/next buttons under the section.
 (function(){
-  var mq=matchMedia("(min-width:760px)"), root=document.documentElement, nav=document.querySelector(".nav");
-  var cats=[].slice.call(document.querySelectorAll(".cat")), links=[].slice.call(document.querySelectorAll(".nav a"));
-  function show(id){
-    cats.forEach(function(c){c.classList.toggle("on",c.id===id);});
-    links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+id);});
-  }
-  function apply(){
-    root.classList.toggle("tabs",mq.matches);
-    var id=location.hash.slice(1);
-    show(cats.some(function(c){return c.id===id;})?id:cats[0].id);
-  }
-  links.forEach(function(a){
-    a.addEventListener("click",function(e){
-      if(!mq.matches) return;
-      e.preventDefault();
-      var id=a.getAttribute("href").slice(1);
-      try{history.replaceState(null,"","#"+id);}catch(err){}
-      show(id);
-      var top=nav.getBoundingClientRect().top+scrollY;
-      if(scrollY>top) scrollTo({top:top,behavior:"instant"});
+  var root=document.documentElement, nav=document.querySelector(".nav"), pick=nav.querySelector(".pick");
+  var cats=[].slice.call(document.querySelectorAll(".cat")), links=[].slice.call(document.querySelectorAll(".links a"));
+  var pager=[].slice.call(document.querySelectorAll(".pager button")), cur=0;
+  function name(i){return links[i].textContent;}
+  function show(i,scroll){
+    cur=i;
+    cats.forEach(function(c,k){c.classList.toggle("on",k===i);});
+    links.forEach(function(a,k){a.classList.toggle("on",k===i);});
+    pick.querySelector("b").textContent=name(i);
+    pager.forEach(function(btn){
+      var j=i+Number(btn.dataset.d), ok=j>=0&&j<cats.length;
+      btn.hidden=!ok; btn.querySelector("b").textContent=ok?name(j):"";
     });
-  });
-  if(mq.addEventListener) mq.addEventListener("change",apply); else mq.addListener(apply);
-  apply();
+    try{history.replaceState(null,"","#"+cats[i].id);}catch(err){}
+    if(scroll){var top=nav.getBoundingClientRect().top+scrollY; if(scrollY>top) scrollTo({top:top,behavior:"instant"});}
+  }
+  function close(){nav.classList.remove("open");pick.setAttribute("aria-expanded","false");}
+  root.classList.add("tabs");
+  pick.addEventListener("click",function(){var o=nav.classList.toggle("open");pick.setAttribute("aria-expanded",String(o));});
+  links.forEach(function(a,k){a.addEventListener("click",function(e){e.preventDefault();close();show(k,true);});});
+  pager.forEach(function(btn){btn.addEventListener("click",function(){show(cur+Number(btn.dataset.d),true);});});
+  document.addEventListener("click",function(e){if(!nav.contains(e.target)) close();});
+  var id=location.hash.slice(1), start=0;
+  cats.forEach(function(c,k){if(c.id===id) start=k;});
+  show(start,false);
 })();
 </script>
 </body>
