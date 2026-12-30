@@ -70,6 +70,9 @@ a{color:var(--blue)}
 .sec-label{margin:18px 0 0;font-size:14px;font-weight:700;color:var(--muted)}
 .to-works{margin-top:16px;font-family:inherit;font-size:15px;font-weight:700;color:var(--blue);background:var(--blue-soft);border:1px solid var(--line);border-radius:999px;padding:8px 20px;cursor:pointer}
 .to-works:hover{border-color:var(--blue)}
+.to-game{display:inline-block;text-decoration:none;background:var(--btn);color:#fff}
+.to-game:hover{background:var(--btn-hover)}
+.hero div + .to-works{margin-top:10px}
 .home-works{padding:4px 0 44px}
 .home-title{margin:0;font-size:clamp(24px,5vw,30px);font-weight:800;text-align:center}
 .home-sub{margin:4px 0 18px;text-align:center;color:var(--muted)}
@@ -183,6 +186,7 @@ body::before{-webkit-mask:linear-gradient(90deg,#000,transparent 28%,transparent
   <header class="hero">
     <h1>سامر سعد</h1>
     <p>اختر الخدمة التي تحتاجها لتطّلع على تفاصيلها.</p>
+    <div><a class="to-works to-game" href="https://samer-saad.samprep.workers.dev/" target="_blank" rel="noopener">السيرة الذاتية</a></div>
     <button class="to-works" type="button" id="toWorks">شاهد معرض أعمالي ↓</button>
   </header>
 
