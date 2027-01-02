@@ -104,6 +104,7 @@ ul.ticks li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;
 .price b{display:block;font-size:16px}
 .price .amt{font-size:24px;font-weight:800;color:var(--blue)}
 .price .cur{font-size:14px;color:var(--muted);font-weight:600}
+.only-sy{display:inline-block;margin:2px 0 22px;padding:5px 14px;border-radius:10px;background:var(--blue-soft);border:1px solid var(--blue);font-size:15px;font-weight:700}
 .note{font-size:14px;color:var(--muted);margin:10px 0 0}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .shots figure{margin:0}
@@ -252,6 +253,7 @@ body::before{-webkit-mask:linear-gradient(90deg,#000,transparent 28%,transparent
 
   <div class="card">
     <h3>الأسعار</h3>
+    <p class="only-sy">هذه الأسعار خاصة بالسوريين فقط</p>
     <div class="prices">
       <div class="price best"><span class="badge">الأكثر طلباً</span><b>النسختان العربية والإنجليزية</b><span class="amt">1250</span> <span class="cur">ليرة سورية جديدة</span></div>
       <div class="price"><b>النسخة الإنجليزية</b><span class="amt">850</span> <span class="cur">ليرة سورية جديدة</span></div>
